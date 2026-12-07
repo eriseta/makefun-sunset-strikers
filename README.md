@@ -1,8 +1,8 @@
 # Sunset Strikers — 5v5 Arcade Soccer
 
-[![make.fun](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/badge.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
-[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
-[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
 A complete 5v5 arcade soccer game that runs offline in a desktop browser
 from its own static files. Built for the make.fun bounty
