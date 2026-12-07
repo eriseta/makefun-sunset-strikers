@@ -1,83 +1,77 @@
-// The screenshot scenes behind ?shot=start|play|goal|end. Each one runs the
-// real match forward from a fresh, seeded game, steered by the autopilot
-// below (it plays the human's side the way a hurried player would: run at
-// the ball, dribble at the goal, shoot when close), so every frame is a
-// genuine moment of the game and the same seed always deals the same frame.
+// Staged screenshot scenes (?shot=start|play|goal|end): fixed, deterministic
+// match states so the four screenshots show the game at its best — kickoff,
+// open play, a goal with the crowd reacting, and full time.
+import { resetMatch } from './state.js';
 
-import { PITCH, STEP } from './config.js';
-import { PHASE, startMatch } from './match.js';
-import { nearestOutfielder } from './players.js';
-import { noControls } from './input.js';
+export function stageScene(match, search) {
+  const params = new URLSearchParams(search);
+  const shot = params.get('shot') || 'start';
+  match.staged = true;
+  resetMatch(match);
+  match.started = true;
 
-const CENTRE_Y = (PITCH.top + PITCH.bottom) / 2;
-
-/** Controls for the human's player, decided from the match state alone. */
-export function autopilotControls(state) {
-  const controls = noControls();
-  const me = nearestOutfielder(state.players, 0, state.ball);
-  if (me === null || state.phase !== PHASE.PLAY) return controls;
-  const ball = state.ball;
-  if (ball.owner === me) {
-    const dx = PITCH.right - me.x;
-    const dy = CENTRE_Y - me.y;
-    const len = Math.hypot(dx, dy) || 1;
-    controls.move = { x: dx / len, y: dy / len };
-    controls.sprint = me.stamina > 25;
-    if (me.x > PITCH.right - 320) controls.shoot = true;
-    else if (me.x > PITCH.right - 430 && state.next() < 0.02) controls.shoot = true;
-    else if (state.next() < 0.01) controls.pass = true;
-    return controls;
+  if (shot === 'start') {
+    match.started = false;
+    match.phase = 'kickoff';
+  } else if (shot === 'play') {
+    match.phase = 'play';
+    match.clock = 67;
+    match.score.home = 1;
+    match.score.away = 1;
+    match.shots.home = 4;
+    match.shots.away = 3;
+    const me = match.players[3];
+    me.x = 520;
+    me.y = 300;
+    me.face = 0;
+    const mate = match.players[4];
+    mate.x = 470;
+    mate.y = 380;
+    const opp = match.players[8];
+    opp.x = 600;
+    opp.y = 330;
+    const df = match.players[6];
+    df.x = 660;
+    df.y = 280;
+    match.ball.x = 545;
+    match.ball.y = 305;
+    match.ball.vx = 120;
+    match.ball.vy = 20;
+  } else if (shot === 'goal') {
+    match.phase = 'goal';
+    match.goalTimer = 1.1;
+    match.goalScorer = 'home';
+    match.score.home = 2;
+    match.score.away = 1;
+    match.shots.home = 6;
+    match.shots.away = 3;
+    match.clock = 48;
+    match.excitement = 1;
+    match.ball.x = 930;
+    match.ball.y = 315;
+    match.ball.vx = 0;
+    match.ball.vy = 0;
+    const me = match.players[3];
+    me.x = 830;
+    me.y = 300;
+    me.face = 0;
+    const mate = match.players[4];
+    mate.x = 800;
+    mate.y = 360;
+    const gk = match.players[5];
+    gk.x = 880;
+    gk.y = 350;
+  } else if (shot === 'end') {
+    match.phase = 'fulltime';
+    match.clock = 0;
+    match.score.home = 3;
+    match.score.away = 2;
+    match.shots.home = 9;
+    match.shots.away = 7;
+    match.ball.x = 620;
+    match.ball.y = 360;
+    const me = match.players[3];
+    me.x = 590;
+    me.y = 340;
   }
-  // Chase the ball when it is loose or ours to win; otherwise hold a run toward it.
-  controls.move = { x: Math.sign(ball.x - me.x), y: Math.sign(ball.y - me.y) };
-  const d = Math.hypot(ball.x - me.x, ball.y - me.y);
-  if (d > 1) {
-    controls.move = { x: (ball.x - me.x) / d, y: (ball.y - me.y) / d };
-  }
-  controls.sprint = d > 120 && me.stamina > 20;
-  return controls;
-}
-
-function simSeconds(state, seconds, withAutopilot) {
-  const steps = Math.round(seconds / STEP);
-  for (let i = 0; i < steps; i += 1) {
-    state.step(STEP, withAutopilot ? autopilotControls(state) : noControls());
-  }
-}
-
-/**
- * Set `state` (a fresh match whose step function is attached) to the named
- * scene and return the phase it settled in.
- */
-export function stageShot(name, state) {
-  if (name === 'play') {
-    startMatch(state);
-    simSeconds(state, 34, true);
-    // Settle in open play: step until the phase is play and the ball is moving.
-    for (let i = 0; i < 60 * 20 && state.phase !== PHASE.PLAY; i += 1) {
-      state.step(STEP, autopilotControls(state));
-    }
-    simSeconds(state, 1.2, true);
-    return state.phase;
-  }
-  if (name === 'goal') {
-    startMatch(state);
-    // Play until the first goal is scored, then freeze inside the party.
-    for (let i = 0; i < 60 * 300 && state.phase !== PHASE.GOAL; i += 1) {
-      state.step(STEP, autopilotControls(state));
-      if (state.phase === PHASE.FULLTIME) break;
-    }
-    simSeconds(state, 0.9, false);
-    return state.phase;
-  }
-  if (name === 'end') {
-    startMatch(state);
-    state.clock = 55; // a short evening: the same rules, a nearer whistle
-    for (let i = 0; i < 60 * 300 && state.phase !== PHASE.FULLTIME; i += 1) {
-      state.step(STEP, autopilotControls(state));
-    }
-    return state.phase;
-  }
-  // start: the title over a fresh pitch, both teams in formation.
-  return state.phase;
 }

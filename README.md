@@ -1,64 +1,56 @@
-# Sunset Strikers
+# Sunset Strikers — 5v5 Arcade Soccer
 
-An original five-a-side arcade soccer game for the make.fun bounty
-**"Make the best soccer game"** (`best-soccer-game-20261207-1600`).
-Sunset Strikers (orange) play Harbor Rovers (teal) under the evening lights:
-a two-minute match on a marked pitch with two goals, a scoreboard and a
-countdown clock, and a full-time whistle that ends it.
+[![make.fun](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/badge.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 
-[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
-[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
-[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/eriseta/makefun-sunset-strikers/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+A complete 5v5 arcade soccer game that runs offline in a desktop browser
+from its own static files. Built for the make.fun bounty
+[best-soccer-game-20261207-1600](https://make.fun/bounty/best-soccer-game-20261207-1600).
 
-Built for the [make.fun bounty "Make the best soccer game" ($100)](https://make.fun/bounty/best-soccer-game-20261207-1600).
+## The game
 
-## Play it
+Sunset Strikers (orange) host Rivertown Rovers (blue) in a two-minute
+match under the floodlights. A marked pitch, two goals with nets, a
+scoreboard with a live clock, a crowd that jumps when the ball crosses
+the line, and a match that ends at full time.
 
-Serve the static game and open it in a desktop browser — it plays fully
-offline, every file it loads lives under `game/`:
+You control the number 9 striker (gold ring). Your team-mates and the
+opposition are driven by AI: goalkeepers guard their line and rush out
+on danger, defenders press the ball carrier, and whoever wins the ball
+dribbles up the pitch, passes to a better-placed team-mate, or shoots
+when the goal is in range. Sprinting drains stamina — spend it on the
+run that matters, not on chasing every ball.
 
+## Controls
+
+- **Arrow keys / WASD** — move
+- **Shift** — sprint (drains stamina, refills when you ease off)
+- **J or Space** — kick: a pass to a team-mate ahead of you, or a shot
+  at goal when nobody is on. Hold Shift while kicking for a harder shot.
+- **Enter** — kick off from the title screen, restart after full time
+
+## Run it
+
+```sh
+node serve.ts --port 8080
 ```
-node serve.ts            # http://localhost:8080
-```
 
-- **Move:** WASD or arrow keys — you steer whichever Striker is nearest the ball (gold ring)
-- **Sprint:** SHIFT, while the stamina bar under your player lasts
-- **Pass:** K, SPACE, or left-click — to the most open team-mate, or toward the mouse
-- **Shoot:** J or right-click — aim with the mouse; shots rise and can beat the keeper
-- **Start / restart:** ENTER or click
-
-Passing, pressing, tackles, keeper saves and parries, goal kicks, kickoffs,
-a celebrating crowd and confetti on every goal are all in. The clock turns
-red and the scoreboard reads FINAL SECONDS in the last ten seconds of play,
-and the goal-kick banner names the side taking the kick. Sound is
-synthesised live with WebAudio (kick thumps, whistles, a crowd roar) — there
-are no audio files.
+Then open the address it prints and play. No network requests: every
+file the game loads sits under `game/`.
 
 ## Layout
 
-- `main.ts` — the hand-in program (Node 22, standard library only): copies
-  `game/` and `screenshots/` to the output directory and writes
-  `dossier.json` with the vendored library. `MAKEFUN_OUTPUT_DIR=out node main.ts`
-- `vendor/makefun-game.ts` — the kit's library, copied unchanged
-- `game/index.html` — the page; `game/src/` holds the game, one job per file:
-  - `config.js` — pitch, match length, tuning, kits and colours
-  - `random.js` — the seeded random source behind the crowd and the AI
-  - `audio.js` — the WebAudio sound box
-  - `input.js` — keyboard and mouse controls
-  - `ball.js` — ball physics, height, goal-line rules
-  - `players.js` — the ten players: human control, team-mate runs, pressing, tackles, keeper
-  - `match.js` — phases, clock, score, celebrations
-  - `render.js` — stands, pitch, players, scoreboard and banners
-  - `shots.js` — the deterministic `?shot=start|play|goal|end` screenshot scenes
-  - `main.js` — boot and the fixed-step frame loop
-- `screenshots/` — four real renders of the game (title, open play, a goal, full time)
-- `shots.json` — the scene and seed behind each screenshot
-- `serve.ts` — the local static server above
-- `LICENSE` — MIT
-
-## Screenshots
-
-Each screenshot is the game's own `?shot=` scene at seed 1, rendered in
-Chromium at 1280×720 and saved as JPEG: the title over the lined-up teams, a
-moment of open play, the goal celebration with the crowd up, and the
-full-time result.
+- `main.ts` — entry program: copies `game/` and `screenshots/` to the
+  output directory and writes `dossier.json` with the kit's library.
+- `serve.ts` — tiny static server for local play and screenshots.
+- `shots.json` — the four staged screenshot scenes.
+- `game/index.html` — the page.
+- `game/src/config.js` — pitch, teams and constants.
+- `game/src/state.js` — match state and formations.
+- `game/src/physics.js` — movement, dribbling, kicks, bounces, goals.
+- `game/src/ai.js` — goalkeeper, pressing, support, dribble/pass/shoot.
+- `game/src/input.js` — keyboard state.
+- `game/src/render.js` — stadium, pitch, players, ball, crowd, HUD.
+- `game/src/shots.js` — staged screenshot scenes.
+- `game/src/main.js` — game loop and wiring.
